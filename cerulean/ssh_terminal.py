@@ -1,6 +1,7 @@
 import logging
 from pathlib import Path
 import socket
+from shlex import quote
 from time import perf_counter
 from types import TracebackType
 from typing import Any, List, Optional, Tuple, Type, Union
@@ -117,9 +118,10 @@ class SshTerminal(Terminal):
             ) -> Tuple[Optional[int], str, str]:
 
         if workdir:
-            cmd_str = 'cd {}; {} {}'.format(workdir, command, ' '.join(args))
+            cmd_str = 'cd {}; {} {}'.format(workdir, command, ' '.join(
+                map(quote, args)))
         else:
-            cmd_str = '{} {}'.format(command, ' '.join(args))
+            cmd_str = '{} {}'.format(command, ' '.join(map(quote, args)))
 
         logger.debug('Executing %s', cmd_str)
         last_exception = None  # type: Optional[BaseException]
