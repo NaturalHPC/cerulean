@@ -1,5 +1,6 @@
 import logging
 from pathlib import Path
+from shlex import quote
 from subprocess import PIPE, Popen
 from typing import Any, List, Optional, Tuple, Union
 
@@ -24,11 +25,11 @@ class LocalTerminal(Terminal):
             stdin_data: Optional[str] = None, workdir: Optional[Union[str, Path]] = None
             ) -> Tuple[Optional[int], str, str]:
 
-        whole_command = '{} {}'.format(command, ' '.join(args))
+        whole_command = '{} {}'.format(command, ' '.join(map(quote, args)))
         logger.debug('LocalTerminal running %s', whole_command)
         with Popen(
-                whole_command, stdin=PIPE, stdout=PIPE, cwd=workdir, shell=True,
-                universal_newlines=True) as process:
+                whole_command, stdin=PIPE, stdout=PIPE, stderr=PIPE, cwd=workdir,
+                shell=True, universal_newlines=True) as process:
             stdout_text, stderr_text = process.communicate(stdin_data, timeout=timeout)
 
         logger.debug('LocalTerminal output %s', stdout_text)
